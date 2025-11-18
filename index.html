@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eduhelp Bookstore - Invoice Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: "📚";
+            font-size: 4rem;
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            opacity: 0.3;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 50px;
+        }
+
+        .input-section, .output-section {
+            background: #f8f9fa;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+        }
+
+        .section-title::before {
+            content: "📝";
+            font-size: 2rem;
+        }
+
+        .output-section .section-title::before {
+            content: "🧾";
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 400px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 15px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: all 0.3s ease;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 25px 0;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .invoice-box {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 400px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            line-height: 1.7;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .status {
+            padding: 18px 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .status.success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .status.warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            padding: 15px 25px;
+            font-size: 1rem;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            padding: 15px 25px;
+            font-size: 1rem;
+        }
+
+        .stats-section {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 35px;
+            border-radius: 20px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        .footer-info {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 25px;
+                gap: 25px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .header::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>EDUHELP BOOKSTORE</h1>
+            <p>Invoice Generator & Order Management System</p>
+            <div class="subtitle">ඉන්වොයිස් ජනන සහ ඇණවුම් කළමනාකරණ පද්ධතිය</div>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">Order Message Input</h2>
+                <textarea id="orderInput" placeholder="📚 *EDUHELP BOOKSTORE ORDER*
+*Order Details:*
+• ලංකා ඉතිහාසය-1 - 1 copy - Rs. 1,600
+• ඉන්දියා ඉතිහාසය-2 - 2 copies - Rs. 2,200
+• සා පෙළ උපකාරක පොත (ගුරු) - 1 copy - Rs. 1,200
+*Summary:*
+Sub Total: Rs. 5,000
+Discount (10%): -Rs. 500
+*Total Amount: Rs. 4,500*"></textarea>
+                <button class="btn" onclick="generateInvoice()">🧾 Generate Invoice</button>
+                <div id="status"></div>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">Generated Invoice</h2>
+                <div id="invoiceBox" class="invoice-box">Invoice මෙහි generate වනු ඇත...
+                    
+පළමුව order message එක paste කර "Generate Invoice" button එක click කරන්න.</div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="copyInvoice()" id="copyBtn" style="display: none;">📋 Copy Invoice</button>
+                    <button class="btn btn-whatsapp" onclick="sendWhatsApp()" id="whatsappBtn" style="display: none;">📱 Send WhatsApp</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h2 style="color: #333; margin-bottom: 15px;">📊 Today's Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalOrders">0</div>
+                    <div class="stat-label">Orders Processed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalAmount">Rs. 0</div>
+                    <div class="stat-label">Total Amount</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalBooks">0</div>
+                    <div class="stat-label">Books Sold</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-info">
+            <strong>EDUHELP BOOKSTORE</strong><br>
+            📞 WhatsApp: +94716637804 | ☎️ Phone: 0701551279<br>
+            📧 Email: urc.eduhelp@gmail.com<br>
+            <em>Your trusted partner in education</em>
+        </div>
+    </div>
+
+    <script>
+        let orderCount = 0;
+        let totalRevenue = 0;
+        let totalBooksCount = 0;
+
+        function generateInvoice() {
+            const input = document.getElementById('orderInput').value;
+            
+            if (!input.trim()) {
+                showStatus('කරුණාකර order message එක paste කරන්න!', 'error');
+                return;
+            }
+
+            try {
+                const invoiceData = parseOrderMessage(input);
+                const invoice = createInvoice(invoiceData);
+                
+                document.getElementById('invoiceBox').textContent = invoice;
+                document.getElementById('copyBtn').style.display = 'block';
+                document.getElementById('whatsappBtn').style.display = 'block';
+                
+                updateStats(invoiceData);
+                
+                showStatus('✅ Invoice සාර්ථකව generate කරන ලදී!', 'success');
+            } catch (error) {
+                showStatus('❌ Error: ' + error.message, 'error');
+                console.error('Parsing error:', error);
+            }
+        }
+
+        function parseOrderMessage(message) {
+            const lines = message.split('\n').map(line => line.trim()).filter(line => line);
+            const books = [];
+            let subTotal = 0;
+            let discount = 0;
+            let totalAmount = 0;
+
+            let inOrderDetails = false;
+            
+            for (const line of lines) {
+                if (line.includes('*Order Details:*') || line.includes('Order Details:')) {
+                    inOrderDetails = true;
+                    continue;
+                }
+                
+                if (line.includes('*Summary:*') || line.includes('Summary:')) {
+                    inOrderDetails = false;
+                    continue;
+                }
+                
+                if (inOrderDetails && (line.startsWith('•') || line.startsWith('*'))) {
+                    // Updated regex to handle both "copy" and "copies"
+                    const bookMatch = line.match(/[•*]\s*(.+?)\s*-\s*(\d+)\s*copie?s?\s*-\s*Rs\.\s*([\d,]+)/i);
+                    if (bookMatch) {
+                        const bookName = bookMatch[1].trim();
+                        const quantity = parseInt(bookMatch[2]);
+                        const totalPrice = parseInt(bookMatch[3].replace(/,/g, ''));
+                        const unitPrice = Math.round(totalPrice / quantity);
+                        
+                        books.push({
+                            name: bookName,
+                            quantity: quantity,
+                            unitPrice: unitPrice,
+                            totalPrice: totalPrice
+                        });
+                    }
+                }
+                
+                if (line.includes('Sub Total:')) {
+                    const match = line.match(/Rs\.\s*([\d,]+)/);
+                    if (match) subTotal = parseInt(match[1].replace(/,/g, ''));
+                }
+                
+                if (line.includes('Discount')) {
+                    const match = line.match(/-?Rs\.\s*([\d,]+)/);
+                    if (match) discount = parseInt(match[1].replace(/,/g, ''));
+                }
+                
+                if (line.includes('*Total Amount:') || line.includes('Total Amount:')) {
+                    const match = line.match(/Rs\.\s*([\d,]+)/);
+                    if (match) totalAmount = parseInt(match[1].replace(/,/g, ''));
+                }
+            }
+
+            if (books.length === 0) {
+                throw new Error('පොත් හඳුනාගත නොහැක. Message format එක නිවැරදිද බලන්න.');
+            }
+
+            if (subTotal === 0) {
+                subTotal = books.reduce((sum, book) => sum + book.totalPrice, 0);
+            }
+            
+            if (totalAmount === 0) {
+                totalAmount = subTotal - discount;
+            }
+
+            return {
+                books,
+                subTotal,
+                discount,
+                totalAmount,
+                orderDate: new Date().toLocaleDateString('si-LK'),
+                orderTime: new Date().toLocaleTimeString('si-LK')
+            };
+        }
+
+        function createInvoice(data) {
+            let invoice = `🏪 EDUHELP BOOKSTORE
+📧 urc.eduhelp@gmail.com
+📞 +94716637804 / 0701551279
+
+════════════════════════════════════════
+                 📋 INVOICE
+════════════════════════════════════════
+
+📅 දිනය: ${data.orderDate}
+⏰ වේලාව: ${data.orderTime}
+🆔 Invoice #: EDU${Date.now().toString().slice(-6)}
+
+────────────────────────────────────────
+📚 ඇණවුම් කළ පොත්:
+────────────────────────────────────────
+
+`;
+
+            data.books.forEach((book, index) => {
+                invoice += `${index + 1}. ${book.name}\n`;
+                if (book.quantity > 1) {
+                    invoice += `   Rs.${book.unitPrice.toLocaleString()} x ${book.quantity} copies = Rs.${book.totalPrice.toLocaleString()}\n`;
+                } else {
+                    invoice += `   Rs.${book.unitPrice.toLocaleString()}\n`;
+                }
+                invoice += `\n`;
+            });
+
+            invoice += `────────────────────────────────────────
+💰 ගෙවීම් සාරාංශය:
+────────────────────────────────────────
+
+උප එකතුව (Sub Total): Rs.${data.subTotal.toLocaleString()}`;
+
+            if (data.discount > 0) {
+                invoice += `\nවට්ටම (Discount): -Rs.${data.discount.toLocaleString()}`;
+            }
+
+            invoice += `\n🎯 ඔබ ගෙවියයුතු මුදල: Rs.${data.totalAmount.toLocaleString()}
+
+════════════════════════════════════════
+💳 ගෙවීම් විස්තර:
+════════════════════════════════════════
+
+🏦 PEOPLE'S BANK - Mathugama
+💳 A/C: 070-2-001-6-23-28-309
+👤 UKDA KOSALA
+
+🏦 BANK OF CEYLON - Kalutara  
+💳 A/C: 89-32-36-00
+👤 RG LAKMINI
+
+────────────────────────────────────────
+📋 සටහන්:
+────────────────────────────────────────
+
+✅ Online Transfer කළ පසු bank message එක forward කරන්න
+✅ Cash deposit කළ නම් receipt එකේ photo එක එවන්න  
+✅ ඔබගේ නම, ලිපිනය සහ phone number එවන්න
+✅ Payment confirm වූ පසු delivery arrange කරනවා
+
+════════════════════════════════════════
+📞 අමතන්න:
+════════════════════════════════════════
+
+📱 WhatsApp: +94716637804
+☎️  Call: 0701551279  
+📧 Email: urc.eduhelp@gmail.com
+
+🙏 ඔබගේ ඇණවුම සඳහා ස්තුතියි!
+EDUHELP BOOKSTORE - Your Education Partner`;
+
+            return invoice;
+        }
+
+        function updateStats(data) {
+            orderCount++;
+            totalRevenue += data.totalAmount;
+            totalBooksCount += data.books.reduce((sum, book) => sum + book.quantity, 0);
+
+            document.getElementById('totalOrders').textContent = orderCount;
+            document.getElementById('totalAmount').textContent = `Rs. ${totalRevenue.toLocaleString()}`;
+            document.getElementById('totalBooks').textContent = totalBooksCount;
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.innerHTML = message;
+            
+            setTimeout(() => {
+                status.textContent = '';
+                status.className = '';
+            }, 4000);
+        }
+
+        function copyInvoice() {
+            const invoiceText = document.getElementById('invoiceBox').textContent;
+            if (!invoiceText || invoiceText.includes('Invoice මෙහි generate වනු ඇත')) {
+                showStatus('⚠️ කරුණාකර පළමුව invoice එක generate කරන්න!', 'warning');
+                return;
+            }
+            
+            navigator.clipboard.writeText(invoiceText).then(() => {
+                showStatus('✅ Invoice clipboard එකට copy කරන ලදී!', 'success');
+                
+                const btn = document.getElementById('copyBtn');
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                btn.style.background = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+                }, 2000);
+            }).catch(() => {
+                showStatus('❌ Copy කිරීමේදී error එකක් ඇතිවිය!', 'error');
+            });
+        }
+
+        function sendWhatsApp() {
+            const invoiceText = document.getElementById('invoiceBox').textContent;
+            if (!invoiceText || invoiceText.includes('Invoice මෙහි generate වනු ඇත')) {
+                showStatus('⚠️ කරුණාකර පළමුව invoice එක generate කරන්න!', 'warning');
+                return;
+            }
+            
+            const encodedMessage = encodeURIComponent(invoiceText);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+            
+            showStatus('📱 WhatsApp opened with invoice!', 'success');
+        }
+
+        document.getElementById('orderInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                showStatus('🎉 Welcome to Eduhelp Bookstore Invoice Generator!', 'success');
+            }, 1000);
+        });
+    </script>
+</body>
+</ht
